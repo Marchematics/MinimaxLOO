@@ -1,6 +1,7 @@
 """Evaluate fixed score archives from a CSV split manifest."""
 
 import argparse
+import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -55,7 +56,14 @@ def main():
     parser.add_argument("manifest")
     parser.add_argument("--output", default="archive_results.csv")
     args = parser.parse_args()
-    grid = pd.read_csv(args.manifest, keep_default_na=False)
+    if not os.getenv("PYTHONHASHSEED", "").isdigit():
+        parser.error(
+            "Set PYTHONHASHSEED=0 before starting Python for repeatable splits."
+        )
+    grid = pd.read_csv(args.manifest, keep_default_na=False, dtype=str)
+    required = {"source", "target", "track", "pair", "model", "budget", "rep"}
+    if grid.empty or not required.issubset(grid.columns):
+        parser.error("Expected rows with columns: " + ", ".join(sorted(required)))
     rows = [r for item in grid.itertuples() for r in run(item)]
     df = pd.DataFrame(rows)
     df.to_csv(args.output, index=False)

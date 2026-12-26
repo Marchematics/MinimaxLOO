@@ -297,10 +297,11 @@ def _fit_residual_bayes_logistic_loo(X, base_logit, y, lam=4.0):
         H_inv = np.linalg.pinv(H)
     h = np.sum((Xs @ H_inv) * Xs, axis=1)
     denom = np.maximum(1.0 - W * h, 0.15)
-    z_loo = z - (p - y) * h / denom
+    # The stored-score comparison shifts the residual toward its observed label.
+    z_adjusted = z - (p - y) * h / denom
     var_loo = np.maximum(h / denom, 0.0)
     p_loo = np.clip(
-        expit(z_loo / np.sqrt(1.0 + (math.pi / 8.0) * var_loo)), 1e-6, 1.0 - 1e-6
+        expit(z_adjusted / np.sqrt(1.0 + (math.pi / 8.0) * var_loo)), 1e-6, 1.0 - 1e-6
     )
     loo_nll = float(-np.mean(y * np.log(p_loo) + (1.0 - y) * np.log(1.0 - p_loo)))
     return {

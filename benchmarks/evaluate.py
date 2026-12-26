@@ -361,7 +361,10 @@ def run_true_refit_ablation(names, t0):
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("PYTHONHASHSEED", "0")
+    if not os.getenv("PYTHONHASHSEED", "").isdigit():
+        raise SystemExit(
+            "Set PYTHONHASHSEED=0 before starting Python for repeatable splits."
+        )
     t0 = time.time()
     os.makedirs("results", exist_ok=True)
     N_WORKERS = min(2, os.cpu_count() or 2)
